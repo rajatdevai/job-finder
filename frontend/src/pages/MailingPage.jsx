@@ -13,16 +13,49 @@ export default function MailingPage() {
   const { parsedResume } = useResumeStore();
   const { addApplication } = useJobStore();
 
-  const [rawEmails, setRawEmails] = useState('');
-  const [subject, setSubject] = useState('');
-  const [body, setBody] = useState('');
-  const [attachResume, setAttachResume] = useState(true);
+  // Persisted state using localStorage
+  const [rawEmails, setRawEmailsState] = useState(() => localStorage.getItem('mailing_rawEmails') || '');
+  const [subject, setSubjectState] = useState(() => localStorage.getItem('mailing_subject') || '');
+  const [body, setBodyState] = useState(() => localStorage.getItem('mailing_body') || '');
+  const [attachResume, setAttachResumeState] = useState(() => {
+    const val = localStorage.getItem('mailing_attachResume');
+    return val !== null ? val === 'true' : true;
+  });
   const [extraFiles, setExtraFiles] = useState([]);
-  const [personalize, setPersonalize] = useState(true);
+  const [personalize, setPersonalizeState] = useState(() => {
+    const val = localStorage.getItem('mailing_personalize');
+    return val !== null ? val === 'true' : true;
+  });
 
   // AI Copilot state
-  const [aiInput, setAiInput] = useState('');
+  const [aiInput, setAiInputState] = useState(() => localStorage.getItem('mailing_aiInput') || '');
   const [isAiGenerating, setIsAiGenerating] = useState(false);
+
+  // Setters that persist to localStorage
+  const setRawEmails = (val) => {
+    setRawEmailsState(val);
+    localStorage.setItem('mailing_rawEmails', val);
+  };
+  const setSubject = (val) => {
+    setSubjectState(val);
+    localStorage.setItem('mailing_subject', val);
+  };
+  const setBody = (val) => {
+    setBodyState(val);
+    localStorage.setItem('mailing_body', val);
+  };
+  const setAttachResume = (val) => {
+    setAttachResumeState(val);
+    localStorage.setItem('mailing_attachResume', val);
+  };
+  const setPersonalize = (val) => {
+    setPersonalizeState(val);
+    localStorage.setItem('mailing_personalize', val);
+  };
+  const setAiInput = (val) => {
+    setAiInputState(val);
+    localStorage.setItem('mailing_aiInput', val);
+  };
 
   const handleGenerateWithAi = async () => {
     if (!aiInput.trim()) return;

@@ -28,8 +28,8 @@ export class OpenAiService {
 Classify the user message into exactly ONE of these intents:
 
 INTENTS:
-- JOB_SEARCH: user wants to find jobs (keywords: find jobs, search jobs, show me jobs, job openings, vacancies)
-- HR_EMAIL_FIND: user wants HR or recruiter contact email for a company
+- JOB_SEARCH: user wants to find jobs, vacancies, or get contact info for recent openings in general roles/locations (keywords: find jobs, search jobs, show me vacancies, get job emails, get HR mail IDs for recent jobs). If no specific company name is mentioned, this is a JOB_SEARCH.
+- HR_EMAIL_FIND: user wants HR or recruiter contact email for a SPECIFIC named company (e.g. Swiggy, Razorpay, Google). Do NOT use this if they ask for emails of general roles, vacancies, or if no specific company name is mentioned.
 - RESUME_ANALYZE: user wants their resume analyzed or improved
 - GAP_ANALYSIS: user wants to compare resume against a job description
 - EMAIL_DRAFT: user wants to write a cold email or cover letter

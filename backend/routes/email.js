@@ -33,6 +33,7 @@ HR NAME (if known): ${hrName || 'HR/Recruiter'}
 TONE: Professional but human. Not robotic. Not sycophantic.
 
 EMAIL RULES:
+- Do NOT include the subject line or any "Subject:" prefix inside the "body" text of the JSON. The "body" field must contain ONLY the main text body of the email starting directly with the salutation/greeting (e.g. "Dear [HR Name],").
 - Subject line: specific, not generic ("Application for React Developer role" is bad. "React Dev with 4yr fintech experience — {name}" is good.)
 - Opening: one specific line about why THIS company (not copy-paste opener)
 - Body: 2-3 lines max on most relevant experience. Use numbers if possible.
@@ -54,11 +55,13 @@ Return the email in this exact JSON structure:
     });
 
     const result = JSON.parse(response.choices[0].message.content);
+    let cleanedBody = result.body || '';
+    cleanedBody = cleanedBody.replace(/^(?:\*\*|\*|#)?\s*subject:\s*.*$/im, '').trim();
 
     res.json({
       success: true,
       subject: result.subject,
-      body: result.body
+      body: cleanedBody
     });
   } catch (error) {
     console.error('[Email Draft Router Error]:', error);
@@ -190,6 +193,7 @@ RAW INPUT DATA (Job Description, Draft, or Notes):
 ${inputText}
 
 EMAIL COPYWRITING RULES:
+- Do NOT include the subject line or any "Subject:" prefix inside the "body" text of the JSON. The "body" field must contain ONLY the main text body of the email starting directly with the salutation/greeting (e.g. "Dear [Recipient Name],").
 - Subject Line: Specific, personalized, and attention-grabbing. Avoid templates like "Application for React Developer". Instead, align with the candidate highlights (e.g. "React Dev with 4yr Fintech Exp — interested in [Company]'s scaling plans").
 - Opening: One unique, compelling sentence referencing the input data or company context (not copy-pasted).
 - Body: 2-3 short sentences connecting candidate achievements directly with the requirements in the input text. Quantify achievements (%, values) where possible.
@@ -211,11 +215,13 @@ Return ONLY a JSON object in this exact format:
     });
 
     const result = JSON.parse(response.choices[0].message.content);
+    let cleanedBody = result.body || '';
+    cleanedBody = cleanedBody.replace(/^(?:\*\*|\*|#)?\s*subject:\s*.*$/im, '').trim();
 
     res.json({
       success: true,
       subject: result.subject,
-      body: result.body
+      body: cleanedBody
     });
   } catch (error) {
     console.error('[Email AI Generator Error]:', error);

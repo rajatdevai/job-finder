@@ -26,8 +26,25 @@ router.post('/', async (req, res, next) => {
   try {
     // 1. Classify intent
     const classification = await OpenAiService.classifyIntent(lastUserMessage, apiKey);
-    const { intent, extracted } = classification;
+    let { intent, extracted } = classification;
     console.log(`[Intent Classified]: ${intent}`, extracted);
+
+    // Intent routing correction: If intent is HR_EMAIL_FIND but company name is generic/missing, redirect to JOB_SEARCH
+    const genericRoles = [
+      'software', 'developer', 'engineer', 'programmer', 'coder', 'full stack', 'fullstack', 
+      'backend', 'frontend', 'ai', 'ml', 'data scientist', 'devops', 'sde', 'qa', 'tester', 
+      'designer', 'architect', 'job', 'jobs', 'vacancy', 'vacancies', 'intern', 'internship', 'hiring'
+    ];
+    if (intent === 'HR_EMAIL_FIND') {
+      const companyVal = (extracted.company || (extracted.keywords && extracted.keywords[0]) || '').toLowerCase().trim();
+      const isGeneric = !companyVal || genericRoles.some(role => companyVal.includes(role));
+      if (isGeneric) {
+        console.log(`[Chat Router] Correcting intent from HR_EMAIL_FIND to JOB_SEARCH due to generic role/keywords: "${companyVal}"`);
+        intent = 'JOB_SEARCH';
+        extracted.keywords = extracted.keywords && extracted.keywords.length > 0 ? extracted.keywords : [companyVal || 'Developer'];
+        extracted.company = null;
+      }
+    }
 
     let toolData = null;
 
@@ -91,6 +108,8 @@ router.post('/', async (req, res, next) => {
         const openai = OpenAiService.getClient(apiKey);
         const draftPrompt = `Draft a cold email outreach from the candidate to the HR at ${company || 'Target Company'} for the role ${role}.
 Candidate Profile: ${resumeContext ? JSON.stringify(resumeContext) : 'Standard applicant'}
+Rules: Do NOT include the subject line or any "Subject:" prefix inside the "body" text of the JSON. The "body" field must contain ONLY the main text body of the email starting directly with the salutation/greeting (e.g. "Dear [Name],").
+
 Return ONLY a JSON object:
 {
   "recipient": "${recipient}",
@@ -107,6 +126,9 @@ Return ONLY a JSON object:
         });
 
         toolData = JSON.parse(response.choices[0].message.content);
+        if (toolData.body) {
+          toolData.body = toolData.body.replace(/^(?:\*\*|\*|#)?\s*subject:\s*.*$/im, '').trim();
+        }
         // Ensure recipient fields are set
         if (!toolData.recipient && recipient) {
           toolData.recipient = recipient;

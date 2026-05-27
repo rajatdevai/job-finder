@@ -26,6 +26,7 @@ export class GmailService {
     const prompt = `Personalize this email template for ${hrName || 'HR/Recruiter'} at ${company || 'the company'}.
 Change only the opening line and company-specific reference.
 Keep everything else identical.
+Do NOT prepend "Subject:" or include any subject line inside your output. Start directly with the greeting.
 Template:
 ${templateText}`;
 
@@ -35,7 +36,9 @@ ${templateText}`;
         messages: [{ role: 'user', content: prompt }],
         temperature: 0.3
       });
-      return response.choices[0].message.content || templateText;
+      let resultText = response.choices[0].message.content || templateText;
+      resultText = resultText.replace(/^(?:\*\*|\*|#)?\s*subject:\s*.*$/im, '').trim();
+      return resultText;
     } catch (err) {
       console.warn('Personalization failed, falling back to base template:', err.message);
       return templateText;

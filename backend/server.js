@@ -26,7 +26,17 @@ if (!fs.existsSync(uploadsDir)) {
 app.use(cors({
   origin: '*', // Restrict this in production to matching frontend origins
   methods: ['GET', 'POST', 'PUT', 'DELETE'],
-  allowedHeaders: ['Content-Type', 'x-openai-key', 'Authorization']
+  allowedHeaders: [
+    'Content-Type', 
+    'x-openai-key', 
+    'x-google-key', 
+    'x-google-cx', 
+    'x-adzuna-id', 
+    'x-adzuna-key', 
+    'x-jsearch-key', 
+    'x-hunter-key', 
+    'Authorization'
+  ]
 }));
 app.use(express.json());
 app.use(rateLimiter);
