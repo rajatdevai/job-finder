@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "start": "node server.js",
-    "dev": "node --watch-path=routes --watch-path=services --watch-path=middleware --watch-path=utils --watch-path=.env --watch-path=server.js server.js"
+    "dev": "node --watch-path=server.js --watch-path=routes --watch-path=services --watch-path=middleware --watch-path=utils server.js"
   },
   "dependencies": {
     "axios": "^1.6.8",

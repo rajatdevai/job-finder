@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
-    "dev:backend": "cd backend && node --watch-path=routes --watch-path=services --watch-path=middleware --watch-path=utils --watch-path=.env --watch-path=server.js server.js",
+    "dev:backend": "cd backend && node --watch-path=server.js --watch-path=routes --watch-path=services --watch-path=middleware --watch-path=utils server.js",
     "dev:frontend": "cd frontend && npm run dev -- --host"
   },
   "devDependencies": {
